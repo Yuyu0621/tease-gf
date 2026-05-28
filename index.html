@@ -1,0 +1,177 @@
+﻿<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<title>小可爱测试</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Microsoft YaHei','PingFang SC',sans-serif;background:linear-gradient(135deg,#fce4ec 0%,#f8bbd0 30%,#f48fb1 60%,#fce4ec 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+.container{text-align:center;padding:40px 30px;max-width:500px;width:90%;position:relative;z-index:10}
+.emoji-big{font-size:80px;animation:bounce 1.5s ease-in-out infinite;display:block;margin-bottom:10px}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+h1{font-size:28px;color:#d81b60;margin-bottom:8px;font-weight:700}
+.sub{font-size:16px;color:#ad1457;margin-bottom:40px;opacity:0.85}
+.buttons{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.btn{padding:16px 40px;font-size:20px;border:none;border-radius:50px;cursor:pointer;font-weight:700;transition:all 0.2s ease;font-family:inherit;outline:none;min-width:120px}
+.btn-yes{background:linear-gradient(135deg,#ff4081,#f50057);color:#fff;box-shadow:0 6px 24px rgba(245,0,87,0.35)}
+.btn-yes:hover{transform:scale(1.08);box-shadow:0 10px 32px rgba(245,0,87,0.5)}
+.btn-no{background:#fff;color:#999;box-shadow:0 4px 16px rgba(0,0,0,0.1);border:2px solid #eee;transition:all 0.08s ease}
+.btn-no.dodging{position:fixed!important;z-index:50!important;transition:left 0.12s ease,top 0.12s ease}
+.hearts{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100}
+.heart{position:absolute;font-size:30px;animation:floatUp 3s ease-out forwards;opacity:0}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(0.5) rotate(0deg)}50%{opacity:1;transform:translateY(-200px) scale(1.2) rotate(15deg)}100%{opacity:0;transform:translateY(-400px) scale(0.8) rotate(-10deg)}}
+.hidden{display:none!important}
+.love-letter{animation:fadeInUp 0.6s ease-out}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.love-letter h2{font-size:32px;color:#d81b60;margin-bottom:16px}
+.love-letter p{font-size:18px;color:#880e4f;line-height:2}
+.love-letter .big-heart{font-size:60px;display:block;margin-top:20px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#fff;color:#d81b60;padding:14px 28px;border-radius:30px;font-size:18px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,0.15);z-index:200;animation:toastIn 0.4s ease-out,toastOut 0.3s 1.2s ease-in forwards;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-30px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+.shake{animation:shake 0.5s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.paw{position:fixed;pointer-events:none;z-index:90;font-size:28px;animation:pawFade 1.2s ease-out forwards}
+@keyframes pawFade{0%{opacity:0.9;transform:scale(0.3) rotate(-20deg)}60%{opacity:0.6;transform:scale(1.1) rotate(10deg)}100%{opacity:0;transform:scale(0.5) rotate(30deg) translateY(-80px)}}
+.count-badge{position:absolute;top:-10px;right:-10px;background:#ff4081;color:#fff;font-size:12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;transition:all 0.3s ease}
+</style>
+</head>
+<body>
+<div class='container' id='mainScreen'>
+  <span class='emoji-big'>🥺</span>
+  <h1>你是我的小可爱吗？</h1>
+  <p class='sub'>请认真回答哦~</p>
+  <div class='buttons'>
+    <button class='btn btn-yes' id='btnYes'>喜欢 💕</button>
+    <button class='btn btn-no' id='btnNo'>不喜欢</button>
+  </div>
+</div>
+<div class='container love-letter hidden' id='loveScreen'>
+  <span class='emoji-big'>🥰</span>
+  <h2>我就知道你喜欢我！</h2>
+  <p>
+    那说好了哦 💍<br>
+    从今天起你就是我的小可爱了 🐻<br>
+    不准反悔，反悔是小狗 🐶<br>
+    拉钩上吊一百年不许变！
+  </p>
+  <span class='big-heart'>💖</span>
+</div>
+<div class='hearts' id='heartsContainer'></div>
+<script>
+(function(){
+  var noBtn = document.getElementById('btnNo');
+  var yesBtn = document.getElementById('btnYes');
+  var mainScreen = document.getElementById('mainScreen');
+  var loveScreen = document.getElementById('loveScreen');
+  var heartsContainer = document.getElementById('heartsContainer');
+  var noClicks = 0;
+  var clickedYes = false;
+  var msgs = ['你点错了吧 😏', '你确定吗 🤨', '你真的真的考虑好了吗 🥺'];
+
+  noBtn.addEventListener('click', function(e){
+    if (clickedYes) return;
+    noClicks++;
+    if (noClicks <= 3) {
+      noBtn.textContent = msgs[noClicks - 1];
+      noBtn.classList.add('shake');
+      setTimeout(function(){ noBtn.classList.remove('shake'); }, 500);
+      showToast(msgs[noClicks - 1]);
+      if (noClicks === 3) {
+        noBtn.textContent = '不喜欢';
+        noBtn.classList.add('dodging');
+      }
+    } else {
+      dodge();
+      showDodgeToast();
+    }
+  });
+
+  noBtn.addEventListener('mouseover', function(e){
+    if (clickedYes || noClicks < 3) return;
+    dodge();
+    spawnPaws(e.clientX, e.clientY);
+  });
+
+  noBtn.addEventListener('touchstart', function(e){
+    if (clickedYes) return;
+    if (noClicks < 3) return;
+    e.preventDefault();
+    dodge();
+  });
+
+  yesBtn.addEventListener('click', function(){
+    if (clickedYes) return;
+    clickedYes = true;
+    noBtn.style.display = 'none';
+    mainScreen.classList.add('hidden');
+    loveScreen.classList.remove('hidden');
+    spawnHearts();
+    setTimeout(spawnHearts, 400);
+    setTimeout(spawnHearts, 800);
+  });
+
+  function dodge(){
+    var btn = noBtn;
+    var maxX = window.innerWidth - btn.offsetWidth - 20;
+    var maxY = window.innerHeight - btn.offsetHeight - 20;
+    var nx = Math.max(10, Math.min(Math.random() * maxX, maxX));
+    var ny = Math.max(10, Math.min(Math.random() * maxY, maxY));
+    btn.style.left = nx + 'px';
+    btn.style.top = ny + 'px';
+  }
+
+  function showToast(msg){
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 1600);
+  }
+
+  var dodgeMessages = ['抓不到我~ 😝', '嘿嘿嘿 🏃', '你再追呀~ 🦊', '差一点！😜', '来抓我呀 🐰'];
+  function showDodgeToast(){
+    if (Math.random() > 0.5) return;
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = dodgeMessages[Math.floor(Math.random() * dodgeMessages.length)];
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 1600);
+  }
+
+  function spawnPaws(x, y){
+    var paws = ['🐾', '🐱', '💢', '😾', '👣'];
+    for (var i = 0; i < 2; i++){
+      var paw = document.createElement('span');
+      paw.className = 'paw';
+      paw.textContent = paws[Math.floor(Math.random() * paws.length)];
+      paw.style.left = (x + (Math.random() - 0.5) * 60) + 'px';
+      paw.style.top = (y + (Math.random() - 0.5) * 40) + 'px';
+      document.body.appendChild(paw);
+      setTimeout(function(){ paw.remove(); }, 1200);
+    }
+  }
+
+  function spawnHearts(){
+    var hearts = ['❤️','💕','💗','💖','💘','💝','💓','🩷','😻','✨','💞','🥰'];
+    for (var i = 0; i < 30; i++){
+      setTimeout(function(){
+        var h = document.createElement('span');
+        h.className = 'heart';
+        h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        h.style.left = Math.random() * 100 + '%';
+        h.style.bottom = '-40px';
+        h.style.fontSize = (24 + Math.random() * 36) + 'px';
+        h.style.animationDuration = (2 + Math.random() * 3) + 's';
+        h.style.animationDelay = Math.random() * 0.5 + 's';
+        heartsContainer.appendChild(h);
+        setTimeout(function(){ h.remove(); }, 3500);
+      }, i * 30);
+    }
+  }
+})();
+</script>
+</body>
+</html>
